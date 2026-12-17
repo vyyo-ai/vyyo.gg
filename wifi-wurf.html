@@ -2560,7 +2560,7 @@ function roll() {
     from = to;
     return { ...hop, to, axis: norm([-d[1], d[0], 0]) }; // rollt in Flugrichtung
   });
-  throwData = { number, hops, hop: 0, target: poseFor(number) };
+  throwData = { number, hops, hop: 0, target: poseFor(number), dim: phase === "fail" ? 1 : 0 };
   const s = rollState(0).spin;
   throwData.base = qmul([s[0], -s[1], -s[2], -s[3]], pose); // nahtloser Start aus der aktuellen Lage
   setPhase("roll", performance.now());
@@ -2583,7 +2583,7 @@ function frame(now) {
       burst(hop.to[0], -hop.to[1], [26, 14, 6][throwData.hop - 1], [1.5, 1, 0.6][throwData.hop - 1]);
     }
     pose = qmul(r.spin, slerp(throwData.base, throwData.target, clamp(t / HOPS[0].end)));
-    draw({ q: pose, x: r.x, y: r.y, h: r.h });
+    draw({ q: pose, x: r.x, y: r.y, h: r.h, dim: throwData.dim * (1 - clamp(ms / 300)) }); // Farbe kehrt zurück
     if (t === 1) setPhase(throwData.number >= DC ? "success" : "fail", now);
   } else if (phase === "fail") {
     // kurzes Kopfschütteln, dann verliert der Würfel seine Farbe
@@ -2607,6 +2607,7 @@ function finish(number) {
   rolled.textContent = "You rolled " + number;
   if (number < DC) {
     resultBox.replaceChildren(rolled, FAIL_TEXTS[Math.floor(Math.random() * FAIL_TEXTS.length)]);
+    dieButton.disabled = false; // Würfel antippen = nochmal würfeln
     return;
   }
 
