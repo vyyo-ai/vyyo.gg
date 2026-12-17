@@ -8,7 +8,8 @@
 // ===== HIER ANPASSEN =====
 const WIFI_NAME     = "Mordenkainen's Magnificent Modem"; // exakt wie im Router
 const WIFI_PASSWORD = "Sleight-of-hand-DC15";
-const DC            = 5; // ab dieser Zahl klappt der Wurf
+const DC            = 15; // ab dieser Zahl klappt der Wurf
+const SUCCESS_TEXT  = "The Council of Mages has deemed you adequate.";
 const FAIL_TEXTS    = [ // bei einem Fehlwurf wird zufällig einer gezeigt
   "Internet is a privilege in this household",
   "You had one action. One",
@@ -27,7 +28,7 @@ html { overflow-x: hidden; background: #12332f; color: #f3e6c8; color-scheme: da
 body {
   min-height: 100vh; min-height: 100svh; overflow: clip;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  gap: 20px; padding: 36px 20px; text-align: center;
+  gap: 16px; padding: 28px 20px 20px; text-align: center;
   font-family: "Grenze Gotisch", Georgia, serif; font-weight: 600;
   background: radial-gradient(circle at 50% 50%, #24594f 0, #12332f 75%);
 }
@@ -49,9 +50,9 @@ h1 { font-size: clamp(34px, 10vw, 60px); line-height: 1; font-weight: 600; text-
 }
 #qr.show { transform: none; opacity: 1; visibility: visible; }
 #qr svg { display: block; width: 100%; height: 100%; }
-#result { min-height: 140px; font-size: 32px; line-height: 1.15; max-width: 14em; text-wrap: balance; }
+#result { min-height: 170px; font-size: 29px; line-height: 1.15; max-width: 14em; text-wrap: balance; }
 #result small { display: block; font-size: 22px; color: #e3b34c; margin-bottom: 4px; }
-#result .label { display: block; font-size: 24px; }
+#result .label { display: block; font-size: 22px; color: #e3b34c; margin-top: 10px; }
 #result code { font: 600 20px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 @media (prefers-reduced-motion: reduce) { #qr { transition: none; } }
 </style>
@@ -2376,7 +2377,7 @@ addEventListener("error", e => { resultBox.textContent = "Error: " + e.message; 
 addEventListener("unhandledrejection", e => { resultBox.textContent = "Error: " + e.reason; });
 
 $("name").textContent = WIFI_NAME;
-$("check").textContent = "Sleight of Hand, DC " + DC;
+$("check").textContent = "Sleight of Hand";
 
 // ---------- Vektoren und Quaternionen ----------
 const sub = (a, b) => a.map((v, i) => v - b[i]);
@@ -2609,7 +2610,6 @@ function finish(number) {
     return;
   }
 
-  if (WIFI_PASSWORD === "HIER_PASSWORT_" + "EINTRAGEN") throw new Error("WIFI_PASSWORD ist noch nicht eingetragen");
   const esc = text => text.replace(/([\\;,:"])/g, "\\$1");
   qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
   const qr = qrcode(0, "M");
@@ -2622,7 +2622,7 @@ function finish(number) {
   const label = document.createElement("span");
   label.className = "label";
   label.textContent = "WiFi Passwort:";
-  resultBox.replaceChildren(rolled, label, password);
+  resultBox.replaceChildren(rolled, SUCCESS_TEXT, label, password);
 }
 
 dieButton.addEventListener("click", roll);
